@@ -1,0 +1,1562 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="改善提案">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#d4006e">
+<title>改善提案管理システム | 木本製菓グループ</title>
+<style>
+:root{--pk:#d4006e;--pk2:#ff4d94;--pkbg:#fff0f6;--dk:#2c3e50;--ok:#27ae60;--wn:#f39c12;--ng:#e74c3c;--gr:#95a5a6;--lg:#ecf0f1;--sh:0 2px 8px rgba(0,0,0,.1);--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:#f4f6f9;color:#333;font-size:14px}
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--pk) 0%,#ff6b6b 100%);padding:16px}
+.lcard{background:#fff;border-radius:16px;padding:32px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.llogo{text-align:center;margin-bottom:24px}
+.llogo .icon{font-size:44px}
+.llogo h1{color:var(--pk);font-size:20px;font-weight:700;margin-top:8px}
+.llogo p{color:var(--gr);font-size:12px;margin-top:4px}
+/* APP */
+#app{display:flex;min-height:100vh}
+#sidebar{width:220px;background:var(--dk);color:#fff;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-head{padding:16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-head h2{font-size:12px;font-weight:600;color:#bdc3c7}
+.sb-badge{background:var(--pk);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;margin-top:6px;display:inline-block}
+.sb-user{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px}
+.sb-user .nm{font-weight:700;color:#fff;font-size:13px}
+.sb-user .rl{color:rgba(255,255,255,.55);font-size:11px;margin-top:2px}
+.sb-nav{flex:1;padding:6px 0}
+.ni{display:flex;align-items:center;padding:11px 16px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13px;gap:10px;transition:.15s;user-select:none;min-height:44px}
+.ni:hover,.ni.active{background:rgba(255,255,255,.1);color:#fff}
+.ni.active{border-left:3px solid var(--pk2)}
+.nbadge{background:var(--pk);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:auto}
+.sb-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.1)}
+#main{flex:1;overflow-y:auto;min-width:0}
+.topbar{background:#fff;padding:12px 20px;border-bottom:1px solid #e9ecef;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar h1{font-size:16px;font-weight:700;color:var(--dk)}
+.ca{padding:18px}
+/* BOTTOM NAV (mobile) */
+#bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--dk);border-top:1px solid rgba(255,255,255,.1);z-index:200;height:58px;overflow-x:auto}
+.bn-items{display:flex;height:100%;min-width:100%}
+.bni{flex:1;min-width:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:9px;gap:2px;cursor:pointer;padding:4px 2px;transition:color .15s;position:relative;white-space:nowrap}
+.bni .bi{font-size:18px;line-height:1}
+.bni.active{color:#fff}
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:14px}
+.ct{font-size:14px;font-weight:700;color:var(--dk);margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--pkbg);display:flex;align-items:center;gap:8px}
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.sc{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--sh);text-align:center}
+.sn{font-size:26px;font-weight:700;color:var(--pk)}
+.sl{font-size:11px;color:var(--gr);margin-top:3px}
+/* FORM */
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:5px}
+.fl.req::after{content:' *';color:var(--pk)}
+.fc{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;font-size:14px;font-family:inherit;transition:border-color .2s;background:#fff;-webkit-appearance:none}
+.fc:focus{outline:none;border-color:var(--pk);box-shadow:0 0 0 3px rgba(212,0,110,.08)}
+textarea.fc{min-height:75px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.rg{display:flex;gap:20px;flex-wrap:wrap}
+.rl{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;min-height:44px}
+.rl input{accent-color:var(--pk);width:18px;height:18px}
+/* PIN */
+.pin-wrap{position:relative}
+.pin-wrap .fc{padding-right:44px;letter-spacing:4px;font-size:18px}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:var(--gr);padding:4px;line-height:1}
+/* BUTTONS */
+.btn{padding:9px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px;min-height:44px;touch-action:manipulation}
+.btn-pk{background:var(--pk);color:#fff}.btn-pk:hover{background:#b0005a}
+.btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{background:#219a52}
+.btn-ng{background:var(--ng);color:#fff}.btn-ng:hover{background:#c0392b}
+.btn-sec{background:var(--lg);color:var(--dk)}.btn-sec:hover{background:#d5dbdb}
+.btn-wn{background:var(--wn);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px;min-height:36px}
+.btn-lg{padding:12px 30px;font-size:15px}
+/* TABLE */
+.tc{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--pkbg);color:var(--dk);font-size:12px;font-weight:700;padding:9px 10px;text-align:left;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #f0f0f0;font-size:13px;vertical-align:middle}
+tr:hover td{background:#fafafa}
+/* BADGES */
+.b{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-wait{background:#fff3cd;color:#856404}
+.b-ok{background:#d1e7dd;color:#0a3622}
+.b-ng{background:#f8d7da;color:#842029}
+.b-mtg{background:#cff4fc;color:#055160}
+.b-hold{background:#e2e3e5;color:#41464b}
+.b-kai{background:#d1ecf1;color:#0c5460}
+.b-new{background:#f8d7da;color:#721c24}
+.aw-最優秀賞{background:#ffd700;color:#333}
+.aw-優秀賞{background:#c0c0c0;color:#333}
+.aw-特別賞{background:#cd7f32;color:#fff}
+.aw-努力賞{background:#e8f5e9;color:#2e7d32}
+/* MODAL */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:12px}
+.mov.on{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mh{padding:16px 20px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.mt{font-size:15px;font-weight:700;color:var(--dk)}
+.mx{background:none;border:none;font-size:22px;cursor:pointer;color:var(--gr);line-height:1;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.mb{padding:20px}
+.mf{padding:14px 20px;border-top:1px solid #eee;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+/* DETAIL */
+.ds{margin-bottom:12px}
+.dl{font-size:11px;font-weight:700;color:var(--gr);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.dv{font-size:13px;color:#333;background:var(--lg);padding:9px 11px;border-radius:6px;white-space:pre-wrap;line-height:1.6}
+/* TIMELINE */
+.tl-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0f0}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.dot-ok{background:#d1e7dd}.dot-ng{background:#f8d7da}.dot-wait{background:var(--lg)}
+/* ALERTS */
+.alert{padding:11px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;line-height:1.5}
+.al-info{background:#cff4fc;color:#055160}
+.al-ok{background:#d1e7dd;color:#0a3622}
+.al-wn{background:#fff3cd;color:#664d03}
+.al-ng{background:#f8d7da;color:#842029}
+/* INFO GRID */
+.ig{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.ii{background:var(--pkbg);padding:9px 12px;border-radius:6px}
+.ii label{font-size:10px;color:var(--gr);font-weight:700}
+.ii p{font-size:13px;font-weight:700;color:var(--dk);margin-top:2px}
+/* EMPTY */
+.es{text-align:center;padding:48px 20px;color:var(--gr)}
+.es-icon{font-size:42px;margin-bottom:10px}
+.es h3{font-size:14px;color:#666}
+/* FILTER */
+.fb{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:flex-end}
+.fb select,.fb input{padding:7px 9px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit;background:#fff;min-height:36px}
+hr.sep{border:none;border-top:2px solid var(--pkbg);margin:16px 0}
+/* SCORE ROW */
+.ar-row{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1.5px solid #ddd;border-radius:8px;cursor:pointer;transition:.15s;margin-bottom:8px;min-height:44px}
+.ar-row:hover{background:#fafafa}
+.ar-row.sel{border-color:var(--pk);background:var(--pkbg)}
+/* PIN TABLE */
+.pin-table td{padding:12px 10px}
+.pin-dot{font-size:18px;letter-spacing:3px;color:var(--gr)}
+/* PRINT */
+@media print{
+  #sidebar,.topbar,.fb,.btn,.ni,#print-hide,#bnav{display:none!important}
+  #main{margin:0}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+  table{font-size:11px}.ca{padding:0}
+}
+/* TOAST */
+#toast{position:fixed;bottom:70px;right:16px;z-index:9999;pointer-events:none}
+.toast-item{background:#333;color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.2);margin-top:8px;animation:tin .3s ease}
+@keyframes tin{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+/* MOBILE */
+@media(max-width:640px){
+  #sidebar{display:none!important}
+  #bnav{display:block}
+  #toast{bottom:72px}
+  .ca{padding:12px;padding-bottom:70px}
+  .topbar{padding:10px 14px}
+  .topbar h1{font-size:14px}
+  .sgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .frow{grid-template-columns:1fr}
+  .ig{grid-template-columns:1fr 1fr}
+  .modal{border-radius:12px 12px 0 0;position:fixed;bottom:0;left:0;right:0;max-width:100%;max-height:94vh;margin:0}
+  .mov{align-items:flex-end;padding:0}
+  th,td{padding:7px 8px;font-size:12px}
+  .sc{padding:13px}
+  .sn{font-size:22px}
+}
+@media(min-width:641px){
+  #bnav{display:none!important}
+}
+@keyframes ldBounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+.ld-dot{width:10px;height:10px;border-radius:50%;background:#fff;animation:ldBounce 1.4s infinite ease-in-out both}
+.ld-dot:nth-child(1){animation-delay:-.32s}
+.ld-dot:nth-child(2){animation-delay:-.16s}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,var(--pk) 0%,#ff6b6b 100%);z-index:9999;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-size:16px;gap:16px">
+  <div style="font-size:48px">💡</div>
+  <div style="font-weight:700;font-size:18px">改善提案管理システム</div>
+  <div style="display:flex;gap:6px;margin-top:8px">
+    <div class="ld-dot"></div><div class="ld-dot"></div><div class="ld-dot"></div>
+  </div>
+  <div id="loading-msg" style="font-size:12px;opacity:.8">データを読み込み中...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none">
+<div class="lcard">
+  <div class="llogo">
+    <div class="icon">💡</div>
+    <h1>改善提案管理システム</h1>
+    <p>木本製菓グループ</p>
+  </div>
+  <div class="fg">
+    <label class="fl req">会社</label>
+    <select id="lc" class="fc" onchange="updateRoles()">
+      <option value="">選択してください</option>
+      <option value="木本製菓">木本製菓株式会社</option>
+      <option value="cocoparc">株式会社cocoparc</option>
+      <option value="ケイズコム">株式会社ケイズコム</option>
+    </select>
+  </div>
+  <div class="fg">
+    <label class="fl req">店舗名</label>
+    <select id="lst" class="fc" onchange="updateLoginNames()"><option value="">先に会社を選択</option></select>
+  </div>
+  <div class="fg">
+    <label class="fl req">氏名</label>
+    <select id="lnm" class="fc" onchange="onNameChange()">
+      <option value="">先に店舗を選択</option>
+    </select>
+  </div>
+  <div class="fg" id="l-role-disp" style="display:none">
+    <label class="fl">役職</label>
+    <input type="text" id="lr-disp" class="fc" readonly style="background:#f0f0f0;color:#555;cursor:default">
+  </div>
+  <div class="fg" id="l-pin-grp" style="display:none">
+    <label class="fl req">個人PIN（4桁）</label>
+    <div class="pin-wrap">
+      <input type="password" id="l-pin" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off">
+      <button type="button" class="eye-btn" onclick="togglePinVis('l-pin',this)">👁</button>
+    </div>
+  </div>
+  <div id="lerr" class="alert al-ng" style="display:none"></div>
+  <button class="btn btn-pk btn-lg" style="width:100%;justify-content:center;margin-top:4px" onclick="doLogin()">ログイン</button>
+  <div style="margin-top:12px;text-align:center">
+    <button class="btn btn-sec btn-sm" onclick="loadDemo()">デモデータを読み込む</button>
+  </div>
+  <div style="margin-top:8px;text-align:center">
+    <a id="first-setup-link" href="#" onclick="showFirstSetup()" style="font-size:11px;color:#bbb;text-decoration:none">初回セットアップ / SE初期登録</a>
+  </div>
+  <div id="fb-status-banner"></div>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div id="sidebar">
+    <div class="sb-head">
+      <div style="font-size:20px">💡</div>
+      <h2>改善提案管理</h2>
+      <span class="sb-badge" id="sb-co"></span>
+    </div>
+    <div class="sb-user">
+      <div class="nm" id="sb-nm"></div>
+      <div class="rl" id="sb-rl"></div>
+    </div>
+    <nav class="sb-nav" id="sb-nav"></nav>
+    <div class="sb-foot" id="sb-foot">
+      <button class="btn btn-sec btn-sm" onclick="doLogout()" style="width:100%;justify-content:center">ログアウト</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="topbar">
+      <h1 id="tb-title">ダッシュボード</h1>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:11px;color:#999" id="tb-date"></span>
+        <button id="btn-refresh" class="btn btn-sec btn-sm" onclick="doRefresh()" title="データを最新に更新" style="display:none">🔄 更新</button>
+      </div>
+    </div>
+    <div class="ca">
+      <div id="v-dashboard" class="view"></div>
+      <div id="v-new"      class="view" style="display:none"></div>
+      <div id="v-mine"     class="view" style="display:none"></div>
+      <div id="v-approval" class="view" style="display:none"></div>
+      <div id="v-all"      class="view" style="display:none"></div>
+      <div id="v-report"   class="view" style="display:none"></div>
+      <div id="v-pins"     class="view" style="display:none"></div>
+      <div id="v-users"    class="view" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bnav"></div>
+
+<!-- MODAL -->
+<div class="mov" id="mov" onclick="closeMov(event)">
+  <div class="modal" id="modal"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────
+const CO = {
+  '木本製菓':{full:'木本製菓株式会社',roles:['スタッフ','副支配人','支配人','統括支配人','常務','専務','社長'],flow:['副支配人','支配人','統括支配人',['常務','専務']],stores:['ココグラン北千住','ココグラン高崎','グランビュー','祇園一琳']},
+  'cocoparc': {full:'株式会社cocoparc',roles:['スタッフ','副店長','店長','統括店長','常務','専務','社長'],flow:['副店長','店長','統括店長',['常務','専務']],stores:['ココパルク800','ココウエスト','芸術劇場南駐車場']},
+  'ケイズコム':{full:'株式会社ケイズコム',roles:['スタッフ','副店長','店長','統括店長','常務','専務','社長'],flow:['副店長','店長','統括店長',['常務','専務']],stores:['アジアン','マラケッシュ','ターザン','サンシルク','ダイヤモンド','カリヴィアン','ニューポート','イエスタディ','パームヴィラ']}
+};
+const AWARDS=[
+  {name:'最優秀賞',amt:30000,desc:'経営課題を解決する画期的な仕組み／全社導入案件'},
+  {name:'優秀賞',  amt:20000,desc:'オペレーション改善／具体的な時短・コスト減'},
+  {name:'特別賞',  amt:10000,desc:'他スタッフの模範となる優れた実行／顧客満足度向上'},
+  {name:'努力賞',  amt:3000, desc:'着実な現場改善、または今後の発展が期待できる良質な視点'},
+];
+
+// ── STATE ──────────────────────────────────────────────────
+let U=null, CV='dashboard';
+let AF={co:'all',st:'all',mo:'',q:''};
+let _autoLogoutTimer=null;
+
+// ── FIREBASE ───────────────────────────────────────────────
+// ▼▼▼ Firebase Realtime Database の URL をここに貼り付けてください ▼▼▼
+const FB_URL='';
+// ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+
+async function fbGet(path){
+  try{const r=await fetch(`${FB_URL}/${path}.json`);return r.ok?await r.json():null;}
+  catch{return null;}
+}
+async function fbPatch(path,data){
+  try{await fetch(`${FB_URL}/${path}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});}
+  catch(e){console.warn('[FB]',e);}
+}
+async function fbSet(path,data){
+  try{await fetch(`${FB_URL}/${path}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});}
+  catch(e){console.warn('[FB]',e);}
+}
+
+// メモリキャッシュ（全端末で共有するデータ）
+let _cache={proposals:[],users:[]};
+
+async function syncFromFirebase(){
+  if(!FB_URL)return;
+  const [p,u]=await Promise.all([fbGet('proposals'),fbGet('users')]);
+  _cache.proposals=p?Object.values(p):[];
+  _cache.users=u?Object.values(u):[];
+}
+
+// ── HASH / PIN ─────────────────────────────────────────────
+function hashPin(pin,salt){
+  const s=salt+'|'+pin+'|kk2026';
+  let h=5381;
+  for(let i=0;i<s.length;i++) h=(h*33)^s.charCodeAt(i), h=h>>>0;
+  return h.toString(36).padStart(7,'0');
+}
+
+// ── USERS（個人別認証） ─────────────────────────────────────
+const USERS={
+  get(){return _cache.users;},
+  set(d){
+    _cache.users=d;
+    if(FB_URL){const obj={};d.forEach(u=>obj[u.id]=u);fbSet('users',obj);}
+  },
+  update(id,patch){
+    const d=this.get();const i=d.findIndex(u=>u.id===id);
+    if(i>=0){Object.assign(d[i],patch);_cache.users=d;if(FB_URL)fbPatch('users',{[id]:d[i]});}
+  },
+  verify(id,pin){const u=this.get().find(x=>x.id===id);return !!u&&u.pinHash===hashPin(pin,id);},
+  isDefault(id){const u=this.get().find(x=>x.id===id);return !u||u.pinHash===hashPin('1234',id);},
+  hasAny(){return this.get().length>0;},
+  seCount(){return this.get().filter(u=>u.isSE&&u.active!==false).length;},
+  forLogin(co,st){return this.get().filter(u=>u.company===co&&u.store===st&&u.active!==false);}
+};
+
+function togglePinVis(id,btn){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.type=el.type==='password'?'text':'password';
+  btn.textContent=el.type==='password'?'👁':'🙈';
+}
+
+// ── STORAGE ────────────────────────────────────────────────
+const PS={
+  get:()=>_cache.proposals,
+  set:(d)=>{
+    _cache.proposals=d;
+    if(FB_URL){const obj={};d.forEach(p=>obj[p.id]=p);fbSet('proposals',obj);}
+  },
+  add:(p)=>{
+    _cache.proposals.unshift(p);
+    if(FB_URL)fbPatch('proposals',{[p.id]:p});
+    return p;
+  },
+  upd:(id,fn)=>{
+    const d=_cache.proposals;const i=d.findIndex(x=>x.id===id);if(i<0)return;
+    fn(d[i]);
+    if(FB_URL)fbPatch('proposals',{[id]:d[i]});
+    return d[i];
+  }
+};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const isoNow=()=>new Date().toISOString();
+const fmtDate=(s)=>s?new Date(s).toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'}):'-';
+const fmtMo=(s)=>s?new Date(s+'-01').toLocaleDateString('ja-JP',{year:'numeric',month:'long'}):'-';
+
+// ── WORKFLOW ────────────────────────────────────────────────
+function nextStep(p){
+  const coData=CO[p.company];
+  if(!coData)return null;
+  const flow=coData.flow;
+  const approvedRoles=new Set((p.approvals||[]).filter(a=>a.ok).map(a=>a.role));
+  for(const step of flow){
+    if(Array.isArray(step)){
+      const pending=step.filter(r=>!approvedRoles.has(r));
+      if(pending.length>0)return pending;
+    } else {
+      if(!approvedRoles.has(step))return step;
+    }
+  }
+  return null;
+}
+function pStatus(p){
+  if(p.result)return p.result;
+  if(p.rejected)return '差し戻し';
+  if(!nextStep(p))return '社長承認待ち';
+  return '承認待ち';
+}
+function statusBadge(p){
+  const s=pStatus(p);
+  const cls={'承認待ち':'b-wait','社長承認待ち':'b-mtg','差し戻し':'b-ng','採用':'b-ok','不採用':'b-ng','保留':'b-hold'}[s]||'b-wait';
+  return `<span class="b ${cls}">${s}</span>`;
+}
+function catBadge(c){return `<span class="b ${c==='改善事項'?'b-kai':'b-new'}">${c}</span>`;}
+function awBadge(p){
+  if(!p.award)return '-';
+  return `<span class="b aw-${p.award}">${p.award}</span> <small>¥${(p.awardAmount||0).toLocaleString()}</small>`;
+}
+function pendingForMe(){
+  if(!U)return[];
+  return PS.get().filter(p=>{
+    if(p.company!==U.company||p.rejected||p.result)return false;
+    const ns=nextStep(p);
+    if(!ns)return false;
+    return Array.isArray(ns)?ns.includes(U.role):ns===U.role;
+  });
+}
+
+// ── AUTH ───────────────────────────────────────────────────
+function updateRoles(){
+  const co=document.getElementById('lc').value;
+  const stSel=document.getElementById('lst');
+  const nmSel=document.getElementById('lnm');
+  stSel.innerHTML='';
+  nmSel.innerHTML='<option value="">先に店舗を選択</option>';
+  document.getElementById('l-role-disp').style.display='none';
+  document.getElementById('l-pin-grp').style.display='none';
+  if(!co){stSel.innerHTML='<option value="">先に会社を選択</option>';return;}
+  CO[co].stores.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;stSel.appendChild(o);});
+  updateLoginNames();
+}
+
+function updateLoginNames(){
+  const co=document.getElementById('lc').value;
+  const st=document.getElementById('lst').value;
+  const nmSel=document.getElementById('lnm');
+  nmSel.innerHTML='';
+  document.getElementById('l-role-disp').style.display='none';
+  document.getElementById('l-pin-grp').style.display='none';
+  if(!co||!st){nmSel.innerHTML='<option value="">先に店舗を選択</option>';return;}
+  const users=USERS.forLogin(co,st);
+  if(!users.length){nmSel.innerHTML='<option value="">（このグループに登録ユーザーなし）</option>';return;}
+  nmSel.innerHTML='<option value="">氏名を選択してください</option>';
+  users.forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.name+(u.isSE?' [SE]':'');nmSel.appendChild(o);});
+  onNameChange();
+}
+
+function onNameChange(){
+  const userId=document.getElementById('lnm').value;
+  const roleDisp=document.getElementById('l-role-disp');
+  const pinGrp=document.getElementById('l-pin-grp');
+  if(!userId){roleDisp.style.display='none';pinGrp.style.display='none';return;}
+  const u=USERS.get().find(x=>x.id===userId);
+  if(!u){roleDisp.style.display='none';pinGrp.style.display='none';return;}
+  document.getElementById('lr-disp').value=u.role;
+  roleDisp.style.display='block';
+  pinGrp.style.display='block';
+  document.getElementById('l-pin').focus();
+}
+
+function doLogin(){
+  const co=document.getElementById('lc').value;
+  const st=document.getElementById('lst').value;
+  const userId=document.getElementById('lnm').value;
+  const pin=document.getElementById('l-pin').value;
+  const err=document.getElementById('lerr');
+  err.style.display='none';
+  if(!co||!st||!userId){err.textContent='全項目を選択してください';err.style.display='block';return;}
+  if(!/^[0-9]{4}$/.test(pin)){err.textContent='PINは4桁の数字を入力してください';err.style.display='block';return;}
+  const user=USERS.get().find(x=>x.id===userId&&x.active!==false);
+  if(!user){err.textContent='ユーザーが見つかりません';err.style.display='block';return;}
+  if(!USERS.verify(userId,pin)){err.textContent='PINが正しくありません';err.style.display='block';return;}
+  U={id:user.id,company:user.company,store:user.store,name:user.name,role:user.role,isSE:user.isSE||false};
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+}
+
+function doLogout(){
+  clearTimeout(_autoLogoutTimer);
+  U=null;
+  _cache={proposals:[],users:[]};
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  // Reset login form
+  document.getElementById('lc').value='';
+  updateRoles();
+  document.getElementById('l-pin').value='';
+}
+
+async function doRefresh(){
+  const btn=document.getElementById('btn-refresh');
+  if(btn){btn.textContent='⏳ 読み込み中…';btn.disabled=true;}
+  await syncFromFirebase();
+  if(btn){btn.textContent='🔄 更新';btn.disabled=false;}
+  // 現在のビューを再描画
+  if(CV)goto(CV);
+  toast('データを最新に更新しました','ok');
+}
+
+function resetAutoLogout(){
+  clearTimeout(_autoLogoutTimer);
+  _autoLogoutTimer=setTimeout(()=>{doLogout();alert('セキュリティのため自動ログアウトしました（60分経過）。');},60*60*1000);
+}
+
+// ── 初回セットアップ ────────────────────────────────────────
+function showFirstSetup(){
+  document.getElementById('modal').innerHTML=`
+  <div class="mh"><div class="mt">⚙️ 初回セットアップ</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div class="alert al-info" style="margin-bottom:14px">
+      最初のSE（システム管理者）を登録します。<br>
+      SE登録後、ログインして他のユーザーを追加してください。<br>
+      <strong>SEは最大2名まで登録できます。</strong>
+    </div>
+    <div class="fg"><label class="fl req">会社</label>
+      <select id="fs-co" class="fc" onchange="fsUpdateStore()">
+        <option value="">選択してください</option>
+        ${Object.keys(CO).map(c=>`<option value="${c}">${CO[c].full}</option>`).join('')}
+      </select></div>
+    <div class="fg"><label class="fl req">店舗</label>
+      <select id="fs-st" class="fc"><option value="">先に会社を選択</option></select></div>
+    <div class="fg"><label class="fl req">氏名</label>
+      <input type="text" id="fs-nm" class="fc" placeholder="氏名を入力"></div>
+    <div class="fg"><label class="fl req">役職</label>
+      <select id="fs-rl" class="fc"><option value="">先に会社を選択</option></select></div>
+    <div class="fg"><label class="fl req">PIN（4桁）</label>
+      <div class="pin-wrap">
+        <input type="password" id="fs-pin" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off">
+        <button type="button" class="eye-btn" onclick="togglePinVis('fs-pin',this)">👁</button>
+      </div></div>
+    <div class="fg"><label class="fl req">PIN確認</label>
+      <div class="pin-wrap">
+        <input type="password" id="fs-pin2" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off">
+        <button type="button" class="eye-btn" onclick="togglePinVis('fs-pin2',this)">👁</button>
+      </div></div>
+    <div id="fs-err" class="alert al-ng" style="display:none"></div>
+  </div>
+  <div class="mf">
+    <button class="btn btn-pk" onclick="doFirstSetup()">SEを登録してシステムを開始</button>
+    <button class="btn btn-sec" onclick="closeMov()">キャンセル</button>
+  </div>`;
+  document.getElementById('mov').classList.add('on');
+}
+
+function fsUpdateStore(){
+  const co=document.getElementById('fs-co').value;
+  const stSel=document.getElementById('fs-st');
+  const rlSel=document.getElementById('fs-rl');
+  stSel.innerHTML='';rlSel.innerHTML='';
+  if(!co){stSel.innerHTML='<option value="">先に会社を選択</option>';rlSel.innerHTML='<option value="">先に会社を選択</option>';return;}
+  CO[co].stores.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;stSel.appendChild(o);});
+  CO[co].roles.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;rlSel.appendChild(o);});
+}
+
+function doFirstSetup(){
+  const co=document.getElementById('fs-co').value;
+  const st=document.getElementById('fs-st').value;
+  const nm=document.getElementById('fs-nm').value.trim();
+  const rl=document.getElementById('fs-rl').value;
+  const pin=document.getElementById('fs-pin').value;
+  const pin2=document.getElementById('fs-pin2').value;
+  const err=document.getElementById('fs-err');
+  err.style.display='none';
+  if(!co||!st||!nm||!rl){err.textContent='全項目を入力してください';err.style.display='block';return;}
+  if(rl==='スタッフ'){err.textContent='SEにはスタッフ以外の役職を選択してください';err.style.display='block';return;}
+  if(USERS.seCount()>=2){err.textContent='SEはすでに2名登録済みです';err.style.display='block';return;}
+  if(!/^[0-9]{4}$/.test(pin)){err.textContent='PINは4桁の数字を入力してください';err.style.display='block';return;}
+  if(pin!==pin2){err.textContent='PINが一致しません';err.style.display='block';return;}
+  const id=uid();
+  const d=USERS.get();
+  d.push({id,name:nm,company:co,store:st,role:rl,pinHash:hashPin(pin,id),isSE:true,active:true,createdAt:isoNow()});
+  USERS.set(d);
+  document.getElementById('mov').classList.remove('on');
+  toast(`✅ SE「${nm}」を登録しました。ログインしてください。`,'ok');
+  document.getElementById('lc').value=co;
+  updateRoles();
+  const lstEl=document.getElementById('lst');
+  for(let i=0;i<lstEl.options.length;i++){if(lstEl.options[i].value===st){lstEl.selectedIndex=i;break;}}
+  updateLoginNames();
+}
+
+// ── APP INIT ───────────────────────────────────────────────
+function migrateData(){
+  // ococパルク → cocoparc の旧データ移行
+  const d=PS.get(); let c=false;
+  d.forEach(p=>{
+    if(p.company==='ococパルク'){p.company='cocoparc';c=true;}
+    if(p.store==='ococパルク'){p.store='cocoparc';c=true;}
+    if(p.approvals){p.approvals.forEach(a=>{});}
+  });
+  if(c){PS.set(d);console.log('[移行] ococパルク → cocoparc に変換しました');}
+}
+
+function initApp(){
+  migrateData();
+  document.getElementById('sb-co').textContent=U.company;
+  document.getElementById('sb-nm').textContent=U.name+(U.isSE?' [SE]':'');
+  document.getElementById('sb-rl').textContent=`${U.store} | ${U.role}`;
+  document.getElementById('tb-date').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  // Firebase設定済みなら更新ボタンを表示
+  const rb=document.getElementById('btn-refresh');
+  if(rb)rb.style.display=FB_URL?'inline-flex':'none';
+  buildNav();
+  goto('dashboard');
+  resetAutoLogout();
+  document.addEventListener('click',resetAutoLogout,{passive:true});
+}
+
+function showForceChangePinModal(){
+  document.getElementById('modal').innerHTML=`
+  <div class="mh"><div class="mt">🔐 初回セキュリティ設定（必須）</div></div>
+  <div class="mb">
+    <div class="alert al-ng" style="margin-bottom:14px">
+      <strong>⚠️ 個人PINが初期値「1234」のままです</strong><br>
+      <strong>${esc(U.name)}（${esc(U.role)}）</strong> の個人PINを今すぐ変更してください。<br>
+      変更するまでシステムを使用できません。
+    </div>
+    <div class="fg"><label class="fl req">新しいPIN（4桁）</label>
+      <div class="pin-wrap">
+        <input type="password" id="fp-new" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off">
+        <button type="button" class="eye-btn" onclick="togglePinVis('fp-new',this)">👁</button>
+      </div></div>
+    <div class="fg"><label class="fl req">確認（もう一度入力）</label>
+      <div class="pin-wrap">
+        <input type="password" id="fp-confirm" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off">
+        <button type="button" class="eye-btn" onclick="togglePinVis('fp-confirm',this)">👁</button>
+      </div></div>
+    <div id="fp-err" class="alert al-ng" style="display:none"></div>
+  </div>
+  <div class="mf">
+    <button class="btn btn-pk" onclick="doForceChangePin()">PINを設定してシステムに入る</button>
+  </div>`;
+  document.getElementById('mov').classList.add('on');
+}
+
+function doForceChangePin(){
+  const np=document.getElementById('fp-new').value;
+  const cf=document.getElementById('fp-confirm').value;
+  const err=document.getElementById('fp-err');
+  err.style.display='none';
+  if(!/^[0-9]{4}$/.test(np)){err.textContent='PINは4桁の数字を入力してください';err.style.display='block';return;}
+  if(np==='1234'){err.textContent='「1234」は使用できません';err.style.display='block';return;}
+  if(np!==cf){err.textContent='PINが一致しません';err.style.display='block';return;}
+  USERS.update(U.id,{pinHash:hashPin(np,U.id)});
+  document.getElementById('mov').classList.remove('on');
+  toast('✅ 個人PINを設定しました','ok');
+}
+
+function isApprover(){return CO[U.company]&&CO[U.company].flow.some(s=>Array.isArray(s)?s.includes(U.role):s===U.role)}
+function isSupervisor(){return ['統括支配人','統括店長','常務','専務','社長'].includes(U.role)}
+function isExec(){return ['常務','専務','社長'].includes(U.role)}
+function isManager(){return U.role==='支配人'||U.role==='店長'||isSupervisor()}
+function isSEUser(){return U&&U.isSE===true}
+// USERS helper exposed globally for inline onclick handlers
+function usersUpdate(id,patch){USERS.update(id,patch);}
+
+function buildNav(){
+  const items=[
+    {id:'dashboard',icon:'📊',label:'ダッシュボード',short:'ダッシュ',show:true},
+    {id:'new',      icon:'✏️',label:'新規提案',     short:'提案する',show:true},
+    {id:'mine',     icon:'📋',label:'マイ提案',     short:'マイ提案',show:true},
+    {id:'approval', icon:'✅',label:'承認キュー',   short:'承認',   show:isApprover()},
+    {id:'all',      icon:'🗂️',label:'全提案一覧',  short:'全提案', show:isManager()},
+    {id:'report',   icon:'📑',label:'会議レポート', short:'レポート',show:isSupervisor()},
+    {id:'users',    icon:'👥',label:'ユーザー管理', short:'ユーザー',show:isSEUser()},
+  ];
+  document.getElementById('sb-foot').innerHTML=`
+    <button class="btn btn-sec btn-sm" onclick="openSelfPinChange()" style="width:100%;justify-content:center;margin-bottom:8px">🔑 PINを変更</button>
+    <button class="btn btn-sec btn-sm" onclick="doLogout()" style="width:100%;justify-content:center">ログアウト</button>
+  `;
+  const visible=items.filter(x=>x.show);
+  // Sidebar
+  document.getElementById('sb-nav').innerHTML=visible.map(x=>`
+    <div class="ni" id="ni-${x.id}" onclick="goto('${x.id}')">
+      <span>${x.icon}</span><span>${x.label}</span>
+      ${x.id==='approval'?'<span class="nbadge" id="nbadge" style="display:none">0</span>':''}
+    </div>`).join('');
+  // Bottom nav
+  document.getElementById('bnav').innerHTML=`<div class="bn-items">${visible.map(x=>`
+    <div class="bni" id="bni-${x.id}" onclick="goto('${x.id}')">
+      <span class="bi">${x.icon}</span><span>${x.short}</span>
+      ${x.id==='approval'?'<span class="nbadge" id="bnbadge" style="display:none;position:absolute;top:4px;right:calc(50% - 20px);font-size:9px;min-width:14px;height:14px;line-height:14px;text-align:center;padding:0 3px;border-radius:7px;background:var(--pk);color:#fff">0</span>':''}
+    </div>`).join('')}</div>`;
+  updBadge();
+}
+
+function updBadge(){
+  const n=pendingForMe().length;
+  ['nbadge','bnbadge'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(!b)return;
+    b.textContent=n;b.style.display=n?'inline-block':'none';
+  });
+}
+
+// ── ROUTER ─────────────────────────────────────────────────
+const TITLES={dashboard:'ダッシュボード',new:'新規提案を作成',mine:'マイ提案一覧',approval:'承認キュー',all:'全提案一覧',report:'会議レポート',users:'ユーザー管理'};
+function goto(v){
+  CV=v;
+  document.querySelectorAll('.view').forEach(x=>x.style.display='none');
+  document.querySelectorAll('.ni,.bni').forEach(x=>x.classList.remove('active'));
+  const el=document.getElementById(`v-${v}`);if(el)el.style.display='block';
+  document.getElementById(`ni-${v}`)?.classList.add('active');
+  document.getElementById(`bni-${v}`)?.classList.add('active');
+  document.getElementById('tb-title').textContent=TITLES[v]||'';
+  ({dashboard:rDash,new:rNew,mine:rMine,approval:rApproval,all:rAll,report:rReport,users:rUsers})[v]?.();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────
+function rDash(){
+  const el=document.getElementById('v-dashboard');
+  const all=PS.get();
+  const mine=all.filter(p=>p.reporterName===U.name&&p.company===U.company);
+  const visible=isManager()?all:mine;
+  const pend=pendingForMe();
+  const mo=isoNow().slice(0,7);
+  const moCnt=visible.filter(p=>p.createdAt.startsWith(mo)).length;
+  const totAw=visible.reduce((s,p)=>s+(p.awardAmount||0),0);
+  const recent=[...visible].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8);
+
+  // PIN警告
+  let pinWarn='';
+  if(USERS.isDefault(U.id)){
+    pinWarn=`<div class="alert al-wn">🔐 <strong>セキュリティ警告：</strong>あなたのPINが初期値「1234」のままです。<a href="#" onclick="openSelfPinChange()" style="color:inherit;font-weight:700;margin-left:8px">PINを変更 →</a></div>`;
+  } else if(isSEUser()){
+    const defaults=USERS.get().filter(u=>u.company===U.company&&u.active!==false&&USERS.isDefault(u.id));
+    if(defaults.length)pinWarn=`<div class="alert al-wn">🔐 <strong>セキュリティ警告：</strong>${defaults.length}名のユーザーのPINが初期値「1234」のままです。<a href="#" onclick="goto('users')" style="color:inherit;font-weight:700;margin-left:8px">ユーザー管理へ →</a></div>`;
+  }
+
+  el.innerHTML=`
+  ${pinWarn}
+  <div class="sgrid">
+    <div class="sc"><div class="sn">${mine.length}</div><div class="sl">自分の提案数</div></div>
+    <div class="sc"><div class="sn">${isApprover()?pend.length:'—'}</div><div class="sl">承認待ち件数</div></div>
+    <div class="sc"><div class="sn">${moCnt}</div><div class="sl">今月の提案数</div></div>
+    <div class="sc"><div class="sn" style="font-size:18px">¥${totAw.toLocaleString()}</div><div class="sl">報奨金支給総額</div></div>
+  </div>
+  ${isApprover()&&pend.length?`<div class="alert al-wn">⚠️ <strong>${pend.length}件</strong>の承認待ち提案があります。<a href="#" onclick="goto('approval')" style="color:inherit;font-weight:700;margin-left:8px">承認キューへ →</a></div>`:''}
+  <div class="card">
+    <div class="ct">📋 最近の提案</div>
+    ${recent.length===0?`<div class="es"><div class="es-icon">📝</div><h3>まだ提案がありません</h3><button class="btn btn-pk" style="margin-top:14px" onclick="goto('new')">最初の提案を作成</button></div>`:`
+    <div class="tc"><table>
+      <thead><tr><th>件名</th><th>報告者</th><th>区分</th><th>ステータス</th><th>提出日</th><th></th></tr></thead>
+      <tbody>${recent.map(p=>`<tr>
+        <td><strong>${esc(p.title)}</strong></td>
+        <td>${esc(p.reporterName)}</td>
+        <td>${catBadge(p.category)}</td>
+        <td>${statusBadge(p)}${p.award?` <span class="b aw-${p.award}">${p.award}</span>`:''}</td>
+        <td>${fmtDate(p.createdAt)}</td>
+        <td><button class="btn btn-sec btn-sm" onclick="showDetail('${p.id}')">詳細</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`}
+  </div>`;
+}
+
+// ── NEW PROPOSAL ───────────────────────────────────────────
+function rNew(){
+  const el=document.getElementById('v-new');
+  const today=new Date().toISOString().split('T')[0];
+  el.innerHTML=`
+  <div class="card">
+    <div class="ct">✏️ 改善提案報告書</div>
+    <div class="ig">
+      <div class="ii"><label>会社名</label><p>${esc(U.company)}</p></div>
+      <div class="ii"><label>店舗名</label><p>${esc(U.store)}</p></div>
+      <div class="ii"><label>報告者</label><p>${esc(U.name)}</p></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl req">報告日</label><input type="date" id="np-rd" class="fc" value="${today}"></div>
+      <div class="fg"><label class="fl">実施日（実施済みの場合）</label><input type="date" id="np-id" class="fc"></div>
+    </div>
+    <div class="fg">
+      <label class="fl req">区分</label>
+      <div class="rg">
+        <label class="rl"><input type="radio" name="ncat" value="改善事項" checked>改善事項（予算を伴わないもの）</label>
+        <label class="rl"><input type="radio" name="ncat" value="新規要望">新規要望（予算検討が必要なもの）</label>
+      </div>
+    </div>
+    <div class="fg"><label class="fl req">件名</label><input type="text" id="np-ti" class="fc" placeholder="例：レジ周りの動線改善について"></div>
+    <div class="fg"><label class="fl req">現状の問題点</label><textarea id="np-pr" class="fc" rows="4" placeholder="現在どのような問題や課題があるかを具体的に記入してください"></textarea></div>
+    <div class="fg"><label class="fl">お客様の声</label><textarea id="np-cv" class="fc" rows="3" placeholder="お客様から聞いたご意見・ご要望があれば記入してください"></textarea></div>
+    <div class="fg"><label class="fl req">改善内容</label><textarea id="np-im" class="fc" rows="4" placeholder="具体的にどのように改善するかを記入してください"></textarea></div>
+    <div class="fg"><label class="fl req">改善効果</label><textarea id="np-ef" class="fc" rows="3" placeholder="期待できる効果（時間短縮・コスト削減・満足度向上など）"></textarea></div>
+    <div class="fg"><label class="fl">必要経費</label><input type="text" id="np-co" class="fc" placeholder="例：不要、約○○円、要見積もり"></div>
+    <hr class="sep">
+    <div id="np-err" class="alert al-ng" style="display:none"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn btn-sec" onclick="goto('mine')">キャンセル</button>
+      <button class="btn btn-pk" onclick="submitP()">提案を提出する</button>
+    </div>
+  </div>`;
+}
+
+function submitP(){
+  const v=(id)=>document.getElementById(id).value.trim();
+  const title=v('np-ti'),prob=v('np-pr'),impr=v('np-im'),eff=v('np-ef'),rd=v('np-rd');
+  const err=document.getElementById('np-err');
+  if(!title||!prob||!impr||!eff||!rd){err.textContent='必須項目を全て入力してください';err.style.display='block';return;}
+  const p={id:uid(),company:U.company,store:U.store,reporterName:U.name,reporterRole:U.role,
+    reportDate:rd,implementDate:v('np-id')||null,
+    category:document.querySelector('input[name="ncat"]:checked').value,
+    title,problem:prob,customerVoice:v('np-cv'),improvement:impr,effect:eff,cost:v('np-co'),
+    approvals:[],rejected:false,result:null,award:null,awardAmount:0,feedback:'',
+    createdAt:isoNow(),updatedAt:isoNow()};
+  PS.add(p);updBadge();
+  document.getElementById('v-new').innerHTML=`
+  <div class="card" style="text-align:center;padding:50px 20px">
+    <div style="font-size:52px;margin-bottom:14px">✅</div>
+    <h2 style="color:var(--ok);margin-bottom:10px">提案を提出しました！</h2>
+    <p style="color:#666;margin-bottom:20px">「<strong>${esc(title)}</strong>」<br>上長の確認をお待ちください。</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-pk" onclick="goto('mine')">マイ提案を確認</button>
+      <button class="btn btn-sec" onclick="goto('new')">続けて提案する</button>
+    </div>
+  </div>`;
+}
+
+// ── MY PROPOSALS ───────────────────────────────────────────
+function rMine(){
+  const el=document.getElementById('v-mine');
+  const list=PS.get().filter(p=>p.reporterName===U.name&&p.company===U.company);
+  el.innerHTML=`
+  <div class="card">
+    <div class="ct">📋 マイ提案一覧<span style="font-size:12px;font-weight:400;color:var(--gr);margin-left:auto">${list.length}件</span></div>
+    ${list.length===0?`<div class="es"><div class="es-icon">📝</div><h3>まだ提案がありません</h3><button class="btn btn-pk" style="margin-top:14px" onclick="goto('new')">最初の提案を作成</button></div>`:`
+    <div class="tc"><table>
+      <thead><tr><th>件名</th><th>区分</th><th>ステータス</th><th>賞</th><th>提出日</th><th></th></tr></thead>
+      <tbody>${list.map(p=>`<tr>
+        <td><strong>${esc(p.title)}</strong></td>
+        <td>${catBadge(p.category)}</td>
+        <td>${statusBadge(p)}</td>
+        <td>${p.award?`<span class="b aw-${p.award}">${p.award}</span> <small>¥${(p.awardAmount||0).toLocaleString()}</small>`:'-'}</td>
+        <td>${fmtDate(p.createdAt)}</td>
+        <td><button class="btn btn-sec btn-sm" onclick="showDetail('${p.id}')">詳細</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`}
+    <div style="margin-top:14px;text-align:right"><button class="btn btn-pk" onclick="goto('new')">＋ 新規提案</button></div>
+  </div>`;
+}
+
+// ── APPROVAL ───────────────────────────────────────────────
+function rApproval(){
+  const el=document.getElementById('v-approval');
+  const list=pendingForMe();
+  el.innerHTML=`
+  <div class="alert al-info">ℹ️ <strong>${list.length}件</strong>の提案が <strong>${esc(U.role)}</strong> による確認を待っています。</div>
+  <div class="card">
+    <div class="ct">✅ 承認待ち一覧</div>
+    ${list.length===0?`<div class="es"><div class="es-icon">🎉</div><h3>承認待ちの提案はありません</h3></div>`:`
+    <div class="tc"><table>
+      <thead><tr><th>件名</th><th>報告者</th><th>店舗</th><th>区分</th><th>提出日</th><th></th></tr></thead>
+      <tbody>${list.map(p=>`<tr>
+        <td><strong>${esc(p.title)}</strong></td>
+        <td>${esc(p.reporterName)}</td>
+        <td>${esc(p.store)}</td>
+        <td>${catBadge(p.category)}</td>
+        <td>${fmtDate(p.createdAt)}</td>
+        <td><button class="btn btn-pk btn-sm" onclick="showApprovalModal('${p.id}')">確認・承認</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`}
+  </div>`;
+}
+
+// ── ALL PROPOSALS ──────────────────────────────────────────
+function rAll(){
+  const el=document.getElementById('v-all');
+  let list=PS.get();
+  if(!isSupervisor())list=list.filter(p=>p.company===U.company);
+  if(AF.co!=='all')list=list.filter(p=>p.company===AF.co);
+  if(AF.st!=='all')list=list.filter(p=>pStatus(p)===AF.st);
+  if(AF.mo)list=list.filter(p=>p.createdAt.startsWith(AF.mo));
+  if(AF.q){const q=AF.q.toLowerCase();list=list.filter(p=>p.title.toLowerCase().includes(q)||p.reporterName.toLowerCase().includes(q)||p.store.toLowerCase().includes(q));}
+  el.innerHTML=`
+  <div class="card">
+    <div class="ct">🗂️ 全提案一覧<span style="font-size:12px;font-weight:400;color:var(--gr);margin-left:auto">${list.length}件</span></div>
+    <div class="fb">
+      ${isSupervisor()?`<select onchange="AF.co=this.value;rAll()"><option value="all">全会社</option>${Object.keys(CO).map(c=>`<option value="${c}"${AF.co===c?' selected':''}>${c}</option>`).join('')}</select>`:''}
+      <select onchange="AF.st=this.value;rAll()">
+        <option value="all">全ステータス</option>
+        ${['承認待ち','社長承認待ち','差し戻し','採用','不採用','保留'].map(s=>`<option value="${s}"${AF.st===s?' selected':''}>${s}</option>`).join('')}
+      </select>
+      <input type="month" value="${AF.mo}" onchange="AF.mo=this.value;rAll()">
+      <input type="search" value="${esc(AF.q)}" oninput="AF.q=this.value;rAll()" placeholder="🔍 検索" style="min-width:110px">
+      <button class="btn btn-sec btn-sm" onclick="AF={co:'all',st:'all',mo:'',q:''};rAll()">リセット</button>
+      <button class="btn btn-sec btn-sm" onclick="exportCSV()" style="margin-left:auto">📥 CSV</button>
+    </div>
+    ${list.length===0?`<div class="es"><div class="es-icon">📭</div><h3>該当する提案はありません</h3></div>`:`
+    <div class="tc"><table>
+      <thead><tr><th>件名</th><th>報告者</th>${isSupervisor()?'<th>会社</th>':''}<th>店舗</th><th>区分</th><th>ステータス</th><th>賞</th><th>提出日</th><th></th></tr></thead>
+      <tbody>${list.map(p=>`<tr>
+        <td><strong>${esc(p.title)}</strong></td>
+        <td>${esc(p.reporterName)}</td>
+        ${isSupervisor()?`<td>${esc(p.company)}</td>`:''}
+        <td>${esc(p.store)}</td>
+        <td>${catBadge(p.category)}</td>
+        <td>${statusBadge(p)}</td>
+        <td>${awBadge(p)}</td>
+        <td>${fmtDate(p.createdAt)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sec btn-sm" onclick="showDetail('${p.id}')">詳細</button>
+          ${pStatus(p)==='社長承認待ち'?`<button class="btn btn-sec btn-sm" style="margin-left:4px" onclick="printProposal('${p.id}')">🖨️</button>`:''}
+          ${pStatus(p)==='社長承認待ち'&&isExec()?`<button class="btn btn-wn btn-sm" style="margin-left:4px" onclick="showScoring('${p.id}')">採点</button>`:''}
+        </td>
+      </tr>`).join('')}</tbody>
+    </table></div>`}
+  </div>`;
+}
+
+// ── MEETING REPORT ─────────────────────────────────────────
+function rReport(){
+  const el=document.getElementById('v-report');
+  const mo=isoNow().slice(0,7);
+  el.innerHTML=`
+  <div class="card" id="print-hide">
+    <div class="ct">📑 会議レポート設定</div>
+    <div class="fb">
+      <div><label class="fl" style="margin-bottom:3px">対象月</label><input type="month" id="rmo" class="fc" value="${mo}" style="width:auto"></div>
+      <div><label class="fl" style="margin-bottom:3px">会社</label>
+        <select id="rco" class="fc" style="width:auto">
+          <option value="all">全会社</option>
+          ${Object.keys(CO).map(c=>`<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <button class="btn btn-pk" onclick="genReport()">生成</button>
+        <button class="btn btn-sec" onclick="window.print()">🖨️ 印刷</button>
+      </div>
+    </div>
+  </div>
+  <div id="report-out"></div>`;
+  genReport();
+}
+
+function genReport(){
+  const mo=document.getElementById('rmo').value;
+  const co=document.getElementById('rco').value;
+  let list=PS.get().filter(p=>p.createdAt.startsWith(mo));
+  if(co!=='all')list=list.filter(p=>p.company===co);
+  const out=document.getElementById('report-out');
+  if(!list.length){out.innerHTML=`<div class="card" style="text-align:center;padding:40px"><div style="font-size:36px">📭</div><p style="color:#666;margin-top:10px">${fmtMo(mo)}の提案はありません</p></div>`;return;}
+  const byco={};Object.keys(CO).forEach(c=>byco[c]=[]);
+  list.forEach(p=>{if(byco[p.company])byco[p.company].push(p);});
+  const totAw=list.reduce((s,p)=>s+(p.awardAmount||0),0);
+  let html=`<div class="card">
+  <div style="text-align:center;margin-bottom:20px;border-bottom:2px solid var(--pk);padding-bottom:14px">
+    <h2 style="font-size:18px;color:var(--pk)">改善提案 会議報告書</h2>
+    <p style="color:#666;margin-top:4px">${fmtMo(mo)} ／ 木本製菓グループ</p>
+    <p style="color:#999;font-size:11px;margin-top:2px">作成日：${new Date().toLocaleDateString('ja-JP')}　${esc(U.name)}（${esc(U.role)}）</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">
+    ${[['提案総数',list.length,'#fff0f6','var(--pk)'],['採用件数',list.filter(p=>p.result==='採用').length,'#d1e7dd','#0a3622'],['社長承認待ち',list.filter(p=>pStatus(p)==='社長承認待ち').length,'#fff3cd','#664d03'],['報奨金合計','¥'+totAw.toLocaleString(),'#cff4fc','#055160']].map(([l,v,bg,c])=>`<div style="background:${bg};padding:12px;border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:700;color:${c}">${v}</div><div style="font-size:11px;color:#666;margin-top:2px">${l}</div></div>`).join('')}
+  </div>`;
+  Object.entries(byco).forEach(([company,cl])=>{
+    if(!cl.length)return;
+    html+=`<div style="margin-bottom:18px">
+    <h3 style="font-size:13px;color:var(--dk);padding:7px 11px;background:var(--lg);border-radius:6px;margin-bottom:9px">${esc(CO[company].full)}（${cl.length}件）</h3>
+    <div class="tc"><table>
+      <thead><tr><th>No</th><th>件名</th><th>報告者</th><th>店舗</th><th>区分</th><th>ステータス</th><th>賞</th><th>経費</th></tr></thead>
+      <tbody>${cl.map((p,i)=>`<tr><td>${i+1}</td><td><strong>${esc(p.title)}</strong></td><td>${esc(p.reporterName)}</td><td>${esc(p.store)}</td><td>${catBadge(p.category)}</td><td>${statusBadge(p)}</td><td>${awBadge(p)}</td><td style="font-size:11px">${esc(p.cost||'—')}</td></tr>`).join('')}</tbody>
+    </table></div></div>`;
+  });
+  out.innerHTML=html+'</div>';
+}
+
+// ── USER MANAGEMENT ────────────────────────────────────────
+function rUsers(){
+  if(!isSEUser()){goto('dashboard');return;}
+  const el=document.getElementById('v-users');
+  const allUsers=USERS.get();
+  const list=isSupervisor()||isSEUser()?allUsers:allUsers.filter(u=>u.company===U.company);
+  const seCount=USERS.seCount();
+  el.innerHTML=`
+  <div class="card">
+    <div class="ct">👥 ユーザー管理<span style="font-size:12px;font-weight:400;color:var(--gr);margin-left:auto">${list.length}名登録中</span></div>
+    <div class="alert al-info" style="margin-bottom:14px">
+      登録されたユーザーのみログインできます。SE（システム管理者）は最大2名まで。現在：<strong>${seCount}/2名</strong>
+    </div>
+    <div style="margin-bottom:12px">
+      <button class="btn btn-pk" onclick="openAddUser()">＋ ユーザーを追加</button>
+    </div>
+    ${list.length===0?`<div class="es"><div class="es-icon">👤</div><h3>登録ユーザーがいません</h3></div>`:`
+    <div class="tc"><table>
+      <thead><tr><th>氏名</th><th>会社</th><th>店舗</th><th>役職</th><th>SE</th><th>PIN</th><th>登録日</th><th>操作</th></tr></thead>
+      <tbody>${list.map(u=>`<tr>
+        <td><strong>${esc(u.name)}</strong>${u.active===false?'<span class="b b-ng" style="margin-left:5px">無効</span>':''}</td>
+        <td>${esc(u.company)}</td>
+        <td>${esc(u.store)}</td>
+        <td>${esc(u.role)}</td>
+        <td>${u.isSE?'<span class="b b-ok">SE</span>':''}</td>
+        <td>${USERS.isDefault(u.id)?'<span class="b b-ng">初期値</span>':'<span class="b b-ok">設定済</span>'}</td>
+        <td style="font-size:11px">${fmtDate(u.createdAt)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sec btn-sm" onclick="openEditUser('${u.id}')">編集</button>
+          <button class="btn btn-wn btn-sm" style="margin-left:4px" onclick="confirmResetPin('${u.id}')">PIN初期化</button>
+          ${u.id!==U.id?`<button class="btn btn-ng btn-sm" style="margin-left:4px" onclick="confirmDeleteUser('${u.id}')">削除</button>`:''}
+        </td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>`}
+  </div>`;
+}
+
+function openAddUser(){
+  const seCount=USERS.seCount();
+  openModal(`
+  <div class="mh"><div class="mt">👤 ユーザーを追加</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label class="fl req">会社</label>
+      <select id="au-co" class="fc" onchange="auUpdateStore()">
+        <option value="">選択してください</option>
+        ${Object.keys(CO).map(c=>`<option value="${c}">${CO[c].full}</option>`).join('')}
+      </select></div>
+    <div class="fg"><label class="fl req">店舗</label>
+      <select id="au-st" class="fc"><option value="">先に会社を選択</option></select></div>
+    <div class="fg"><label class="fl req">氏名</label>
+      <input type="text" id="au-nm" class="fc" placeholder="氏名を入力"></div>
+    <div class="fg"><label class="fl req">役職</label>
+      <select id="au-rl" class="fc" onchange="auToggleSE()"><option value="">先に会社を選択</option></select></div>
+    <div class="fg"><label class="fl">メールアドレス（通知用・任意）</label>
+      <input type="email" id="au-em" class="fc" placeholder="example@email.com"></div>
+    <div class="fg"><label class="fl req">初期PIN（4桁）</label>
+      <div class="pin-wrap">
+        <input type="password" id="au-pin" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off" value="1234">
+        <button type="button" class="eye-btn" onclick="togglePinVis('au-pin',this)">👁</button>
+      </div></div>
+    <div class="fg"><label class="fl" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" id="au-se" ${seCount>=2?'disabled':''} style="accent-color:var(--pk);width:18px;height:18px">
+      SE（システム管理者）として登録
+      ${seCount>=2?'<span style="color:var(--ng);font-size:11px">※上限2名に達しています</span>':''}
+    </label></div>
+    <div id="au-err" class="alert al-ng" style="display:none"></div>
+  </div>
+  <div class="mf">
+    <button class="btn btn-pk" onclick="doAddUser()">追加する</button>
+    <button class="btn btn-sec" onclick="closeMov()">キャンセル</button>
+  </div>`);
+}
+
+function auUpdateStore(){
+  const co=document.getElementById('au-co').value;
+  const stSel=document.getElementById('au-st');
+  const rlSel=document.getElementById('au-rl');
+  stSel.innerHTML='';rlSel.innerHTML='';
+  if(!co){stSel.innerHTML='<option value="">先に会社を選択</option>';rlSel.innerHTML='<option value="">先に会社を選択</option>';return;}
+  CO[co].stores.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;stSel.appendChild(o);});
+  CO[co].roles.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;rlSel.appendChild(o);});
+  auToggleSE();
+}
+function auToggleSE(){
+  const rl=document.getElementById('au-rl')?.value;
+  const seEl=document.getElementById('au-se');
+  if(!seEl)return;
+  if(rl==='スタッフ'){seEl.checked=false;seEl.disabled=true;}
+  else{seEl.disabled=USERS.seCount()>=2;}
+}
+
+function doAddUser(){
+  const co=document.getElementById('au-co').value;
+  const st=document.getElementById('au-st').value;
+  const nm=document.getElementById('au-nm').value.trim();
+  const rl=document.getElementById('au-rl').value;
+  const em=document.getElementById('au-em').value.trim();
+  const pin=document.getElementById('au-pin').value;
+  const isSE=document.getElementById('au-se').checked;
+  const err=document.getElementById('au-err');
+  err.style.display='none';
+  if(!co||!st||!nm||!rl){err.textContent='全項目を入力してください';err.style.display='block';return;}
+  if(!/^[0-9]{4}$/.test(pin)){err.textContent='PINは4桁の数字を入力してください';err.style.display='block';return;}
+  if(isSE&&rl==='スタッフ'){err.textContent='スタッフはSEに登録できません';err.style.display='block';return;}
+  if(isSE&&USERS.seCount()>=2){err.textContent='SEは最大2名までです';err.style.display='block';return;}
+  const dup=USERS.get().find(u=>u.company===co&&u.store===st&&u.name===nm&&u.active!==false);
+  if(dup){err.textContent='同じ店舗に同名のユーザーが既に存在します';err.style.display='block';return;}
+  const id=uid();
+  const d=USERS.get();
+  d.push({id,name:nm,company:co,store:st,role:rl,email:em,pinHash:hashPin(pin,id),isSE,active:true,createdAt:isoNow()});
+  USERS.set(d);
+  closeMov();rUsers();
+  toast(`✅ ${nm} を登録しました`,'ok');
+}
+
+function openEditUser(id){
+  const user=USERS.get().find(u=>u.id===id);if(!user)return;
+  const seCount=USERS.seCount();
+  openModal(`
+  <div class="mh"><div class="mt">👤 ユーザー編集</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label class="fl req">氏名</label>
+      <input type="text" id="eu-nm" class="fc" value="${esc(user.name)}"></div>
+    <div class="fg"><label class="fl req">会社</label>
+      <select id="eu-co" class="fc" onchange="euUpdateStore('${id}')">
+        ${Object.keys(CO).map(c=>`<option value="${c}"${c===user.company?' selected':''}>${CO[c].full}</option>`).join('')}
+      </select></div>
+    <div class="fg"><label class="fl req">店舗</label>
+      <select id="eu-st" class="fc">
+        ${CO[user.company].stores.map(s=>`<option value="${s}"${s===user.store?' selected':''}>${s}</option>`).join('')}
+      </select></div>
+    <div class="fg"><label class="fl req">役職</label>
+      <select id="eu-rl" class="fc" onchange="euToggleSE()">
+        ${CO[user.company].roles.map(r=>`<option value="${r}"${r===user.role?' selected':''}>${r}</option>`).join('')}
+      </select></div>
+    <div class="fg"><label class="fl">メールアドレス（通知用・任意）</label>
+      <input type="email" id="eu-em" class="fc" value="${esc(user.email||'')}" placeholder="example@email.com"></div>
+    <div class="fg"><label class="fl" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" id="eu-se" ${user.isSE?'checked':''} ${(!user.isSE&&seCount>=2)||user.role==='スタッフ'?'disabled':''} data-original-se="${user.isSE?'1':'0'}" style="accent-color:var(--pk);width:18px;height:18px">
+      SE（システム管理者）
+      ${user.role==='スタッフ'?'<span style="color:var(--ng);font-size:11px">※スタッフは登録不可</span>':(!user.isSE&&seCount>=2)?'<span style="color:var(--ng);font-size:11px">※上限2名</span>':''}
+    </label></div>
+    <div class="fg"><label class="fl" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" id="eu-act" ${user.active!==false?'checked':''} style="accent-color:var(--pk);width:18px;height:18px">
+      有効（チェックを外すとログイン不可）
+    </label></div>
+    <div id="eu-err" class="alert al-ng" style="display:none"></div>
+  </div>
+  <div class="mf">
+    <button class="btn btn-pk" onclick="doEditUser('${id}')">保存する</button>
+    <button class="btn btn-sec" onclick="closeMov()">キャンセル</button>
+  </div>`);
+}
+
+function euUpdateStore(id){
+  const co=document.getElementById('eu-co').value;
+  const user=USERS.get().find(u=>u.id===id);
+  const stSel=document.getElementById('eu-st');
+  const rlSel=document.getElementById('eu-rl');
+  stSel.innerHTML='';rlSel.innerHTML='';
+  if(!co)return;
+  CO[co].stores.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;if(user&&s===user.store)o.selected=true;stSel.appendChild(o);});
+  CO[co].roles.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;if(user&&r===user.role)o.selected=true;rlSel.appendChild(o);});
+  euToggleSE();
+}
+function euToggleSE(){
+  const rl=document.getElementById('eu-rl')?.value;
+  const seEl=document.getElementById('eu-se');
+  if(!seEl)return;
+  if(rl==='スタッフ'){seEl.checked=false;seEl.disabled=true;}
+  else{const wasSE=seEl.dataset.originalSe==='1';seEl.disabled=!wasSE&&USERS.seCount()>=2;}
+}
+
+function doEditUser(id){
+  const nm=document.getElementById('eu-nm').value.trim();
+  const co=document.getElementById('eu-co').value;
+  const st=document.getElementById('eu-st').value;
+  const rl=document.getElementById('eu-rl').value;
+  const em=document.getElementById('eu-em').value.trim();
+  const isSE=document.getElementById('eu-se').checked;
+  const active=document.getElementById('eu-act').checked;
+  const err=document.getElementById('eu-err');
+  err.style.display='none';
+  if(!nm||!co||!st||!rl){err.textContent='全項目を入力してください';err.style.display='block';return;}
+  const user=USERS.get().find(u=>u.id===id);
+  if(isSE&&rl==='スタッフ'){err.textContent='スタッフはSEに登録できません';err.style.display='block';return;}
+  if(isSE&&!user.isSE&&USERS.seCount()>=2){err.textContent='SEは最大2名までです';err.style.display='block';return;}
+  USERS.update(id,{name:nm,company:co,store:st,role:rl,email:em,isSE,active});
+  if(id===U.id){U.name=nm;U.company=co;U.store=st;U.role=rl;U.isSE=isSE;
+    document.getElementById('sb-nm').textContent=nm+(isSE?' [SE]':'');
+    document.getElementById('sb-rl').textContent=`${st} | ${rl}`;}
+  closeMov();rUsers();
+  toast(`✅ ${nm} を更新しました`,'ok');
+}
+
+function confirmResetPin(id){
+  const user=USERS.get().find(u=>u.id===id);if(!user)return;
+  if(!confirm(`「${user.name}」のPINを初期値「1234」に戻します。\nよろしいですか？`))return;
+  USERS.update(id,{pinHash:hashPin('1234',id)});
+  rUsers();
+  toast(`🔐 ${user.name} のPINを初期化しました`,'ok');
+}
+
+function confirmDeleteUser(id){
+  const user=USERS.get().find(u=>u.id===id);if(!user)return;
+  if(!confirm(`「${user.name}」を削除します。\nこの操作は元に戻せません。よろしいですか？`))return;
+  const d=USERS.get().filter(u=>u.id!==id);
+  USERS.set(d);
+  rUsers();
+  toast(`🗑 ${user.name} を削除しました`,'ng');
+}
+
+// ── SELF PIN CHANGE ─────────────────────────────────────────
+function openSelfPinChange(){
+  openModal(`
+  <div class="mh"><div class="mt">🔑 個人PIN変更</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div class="alert al-info" style="margin-bottom:14px">${esc(U.name)}（${esc(U.role)}）の個人PINを変更します。</div>
+    <div class="fg"><label class="fl req">新しいPIN（4桁）</label>
+      <div class="pin-wrap">
+        <input type="password" id="sp-new" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off">
+        <button type="button" class="eye-btn" onclick="togglePinVis('sp-new',this)">👁</button>
+      </div></div>
+    <div class="fg"><label class="fl req">確認（もう一度入力）</label>
+      <div class="pin-wrap">
+        <input type="password" id="sp-confirm" class="fc" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="●●●●" autocomplete="off">
+        <button type="button" class="eye-btn" onclick="togglePinVis('sp-confirm',this)">👁</button>
+      </div></div>
+    <div id="sp-err" class="alert al-ng" style="display:none"></div>
+  </div>
+  <div class="mf">
+    <button class="btn btn-pk" onclick="doSelfPinChange()">変更する</button>
+    <button class="btn btn-sec" onclick="closeMov()">キャンセル</button>
+  </div>`);
+}
+
+function doSelfPinChange(){
+  const np=document.getElementById('sp-new').value;
+  const cf=document.getElementById('sp-confirm').value;
+  const err=document.getElementById('sp-err');
+  err.style.display='none';
+  if(!/^[0-9]{4}$/.test(np)){err.textContent='PINは4桁の数字を入力してください';err.style.display='block';return;}
+  if(np==='1234'){err.textContent='「1234」は使用できません';err.style.display='block';return;}
+  if(np!==cf){err.textContent='PINが一致しません';err.style.display='block';return;}
+  USERS.update(U.id,{pinHash:hashPin(np,U.id)});
+  closeMov();
+  toast('✅ 個人PINを変更しました','ok');
+}
+
+// ── MODALS ─────────────────────────────────────────────────
+function showDetail(id){
+  const p=PS.get().find(x=>x.id===id);if(!p)return;
+  const flow=(CO[p.company]||{flow:[]}).flow, apvs=p.approvals||[];
+  openModal(`
+  <div class="mh"><div class="mt">📋 提案詳細</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div class="ig">
+      <div class="ii"><label>会社</label><p>${esc(p.company)}</p></div>
+      <div class="ii"><label>店舗</label><p>${esc(p.store)}</p></div>
+      <div class="ii"><label>報告者</label><p>${esc(p.reporterName)}</p></div>
+      <div class="ii"><label>報告日</label><p>${p.reportDate||'—'}</p></div>
+      <div class="ii"><label>実施日</label><p>${p.implementDate||'未実施'}</p></div>
+      <div class="ii"><label>区分</label><p>${p.category}</p></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:16px;font-weight:700;color:var(--dk)">${esc(p.title)}</div>
+      <div style="margin-top:5px">${statusBadge(p)}${p.award?` <span class="b aw-${p.award}">${p.award}（¥${(p.awardAmount||0).toLocaleString()}）</span>`:''}</div>
+    </div>
+    ${drow('現状の問題点',p.problem)}
+    ${p.customerVoice?drow('お客様の声',p.customerVoice):''}
+    ${drow('改善内容',p.improvement)}
+    ${drow('改善効果',p.effect)}
+    ${p.cost?drow('必要経費',p.cost):''}
+    ${p.feedback?`<div class="ds"><div class="dl">フィードバック</div><div class="dv" style="background:#d1e7dd;border-left:4px solid var(--ok);padding-left:12px">${esc(p.feedback)}</div></div>`:''}
+    <div style="font-size:13px;font-weight:700;color:var(--dk);margin:16px 0 8px">承認フロー</div>
+    <div class="tl-item"><div class="tl-dot dot-ok">📝</div><div><div style="font-weight:600">提出</div><div style="font-size:11px;color:#666">${esc(p.reporterName)} / ${fmtDate(p.createdAt)}</div></div></div>
+    ${flow.map(step=>{
+      const roles=Array.isArray(step)?step:[step];
+      const ns=nextStep(p);
+      return roles.map(role=>{
+        const a=apvs.find(x=>x.role===role&&x.ok!==undefined);
+        const cur=Array.isArray(ns)?ns.includes(role):ns===role;
+        const label=Array.isArray(step)?`${esc(role)} <span style="font-size:10px;color:var(--pk);font-weight:700">並行</span>`:esc(role);
+        return `<div class="tl-item">
+          <div class="tl-dot ${a?(a.ok?'dot-ok':'dot-ng'):'dot-wait'}">${a?(a.ok?'✅':'❌'):(cur?'⏳':'○')}</div>
+          <div><div style="font-weight:600">${label}</div>
+          ${a?`<div style="font-size:11px;color:#666">${esc(a.name)} / ${fmtDate(a.date)}</div>${a.comment?`<div style="font-size:11px">💬 ${esc(a.comment)}</div>`:''}`:
+          `<div style="font-size:11px;color:#999">${cur?'確認待ち':'待機中'}</div>`}</div></div>`;
+      }).join('');
+    }).join('')}
+    ${!nextStep(p)&&!p.result?`<div class="tl-item"><div class="tl-dot dot-wait">👑</div><div><div style="font-weight:600">社長承認待ち</div><div style="font-size:11px;color:#999">印刷して社長へ提出してください</div></div></div>`:''}
+    ${p.result?`<div class="tl-item"><div class="tl-dot ${p.result==='採用'?'dot-ok':'dot-ng'}">${p.result==='採用'?'🏆':p.result==='保留'?'⏸':'❌'}</div><div><div style="font-weight:600">審査結果：${p.result}</div>${p.award?`<div style="font-size:11px">🎖 ${p.award}（¥${(p.awardAmount||0).toLocaleString()}）</div>`:''}</div></div>`:''}
+  </div>
+  <div class="mf">
+    ${pStatus(p)==='社長承認待ち'?`<button class="btn btn-sec" onclick="printProposal('${p.id}')">🖨️ 印刷（社長用）</button>`:''}
+    ${pStatus(p)==='社長承認待ち'&&isExec()?`<button class="btn btn-pk" onclick="closeMov();showScoring('${p.id}')">採点する</button>`:''}
+    <button class="btn btn-sec" onclick="closeMov()">閉じる</button>
+  </div>`);
+}
+
+function drow(label,val){return `<div class="ds"><div class="dl">${esc(label)}</div><div class="dv">${esc(val)}</div></div>`;}
+
+function showApprovalModal(id){
+  const p=PS.get().find(x=>x.id===id);if(!p)return;
+  openModal(`
+  <div class="mh"><div class="mt">✅ 提案の確認・承認</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div style="background:var(--pkbg);padding:13px;border-radius:8px;margin-bottom:13px">
+      <div style="font-size:15px;font-weight:700">${esc(p.title)}</div>
+      <div style="font-size:11px;color:#666;margin-top:3px">${esc(p.reporterName)} / ${esc(p.store)} / ${fmtDate(p.createdAt)}</div>
+    </div>
+    ${drow('現状の問題点',p.problem)}
+    ${p.customerVoice?drow('お客様の声',p.customerVoice):''}
+    ${drow('改善内容',p.improvement)}
+    ${drow('改善効果',p.effect)}
+    ${p.cost?drow('必要経費',p.cost):''}
+    <hr class="sep">
+    <div class="fg"><label class="fl">コメント（任意）</label><textarea id="apc" class="fc" rows="3" placeholder="コメントがあれば入力してください"></textarea></div>
+  </div>
+  <div class="mf">
+    <button class="btn btn-ng" onclick="doApprove('${id}',false)">差し戻す</button>
+    <button class="btn btn-ok" onclick="doApprove('${id}',true)">✓ 承認する</button>
+    <button class="btn btn-sec" onclick="closeMov()">キャンセル</button>
+  </div>`);
+}
+
+function doApprove(id,ok){
+  const comment=document.getElementById('apc').value.trim();
+  let parallelDone=false;
+  PS.upd(id,p=>{
+    const nsBefore=nextStep(p);
+    if(!p.approvals)p.approvals=[];
+    p.approvals.push({role:U.role,name:U.name,ok,comment,date:isoNow()});
+    if(!ok)p.rejected=true;
+    p.updatedAt=isoNow();
+    if(ok&&Array.isArray(nsBefore)&&!nextStep(p))parallelDone=true;
+  });
+  closeMov();updBadge();rApproval();
+  toast(ok?'✅ 承認しました':'❌ 差し戻しました',ok?'ok':'ng');
+  if(parallelDone){
+    const p=PS.get().find(x=>x.id===id);
+    if(p)showCompletionNotice(p);
+  }
+}
+
+function showCompletionNotice(p){
+  const managerRoles=['店長','支配人','副店長','副支配人','統括店長','統括支配人'];
+  const managers=USERS.get().filter(u=>
+    u.company===p.company&&u.active!==false&&managerRoles.includes(u.role)&&u.email
+  );
+  const to=managers.map(u=>encodeURIComponent(u.email)).join(',');
+  const subject=encodeURIComponent(`【改善提案 社長承認待ち】${p.title}`);
+  const bodyText=
+    `常務・専務の承認が揃いました。次回会議で社長へご確認いただいてください。\n\n`+
+    `━━━━━━━━━━━━━━━━━━\n`+
+    `件名：${p.title}\n`+
+    `報告者：${p.reporterName}（${p.store}）\n`+
+    `報告日：${p.reportDate||'—'}\n`+
+    `区分：${p.category}\n`+
+    `━━━━━━━━━━━━━━━━━━\n\n`+
+    `改善提案管理システムにログインし、該当提案の「印刷（社長用）」ボタンから提案書を印刷してください。`;
+  const body=encodeURIComponent(bodyText);
+  const mailtoHref=`mailto:${to}?subject=${subject}&body=${body}`;
+  const noEmail=managers.length===0;
+  openModal(`
+  <div class="mh"><div class="mt">🎉 常務・専務の承認が揃いました！</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div class="alert al-ok" style="margin-bottom:14px">
+      <strong>社長承認待ち</strong>に移行しました。印刷して次回会議で社長へご確認いただいてください。
+    </div>
+    <div class="ds"><div class="dl">提案</div><div class="dv"><strong>${esc(p.title)}</strong></div></div>
+    <div class="ds"><div class="dl">報告者</div><div class="dv">${esc(p.reporterName)}（${esc(p.store)}）</div></div>
+    ${noEmail
+      ?`<div class="alert al-wn" style="margin-top:12px">⚠️ 通知先（店長・支配人クラス）のメールアドレスが未登録です。ユーザー管理から追加してください。</div>`
+      :`<div style="margin-top:12px;font-size:13px;color:#555">📧 通知先：<strong>${managers.map(u=>`${esc(u.name)}（${esc(u.role)}）`).join('、')}</strong></div>`
+    }
+  </div>
+  <div class="mf">
+    <button class="btn btn-sec" onclick="printProposal('${p.id}')">🖨️ 印刷（社長用）</button>
+    ${!noEmail?`<a class="btn btn-pk" href="${mailtoHref}" onclick="setTimeout(closeMov,500)">📧 通知メールを送る</a>`:''}
+    <button class="btn btn-sec" onclick="closeMov()">閉じる</button>
+  </div>`);
+}
+
+function showScoring(id){
+  const p=PS.get().find(x=>x.id===id);if(!p)return;
+  openModal(`
+  <div class="mh"><div class="mt">🏆 採点・結果登録</div><button class="mx" onclick="closeMov()">✕</button></div>
+  <div class="mb">
+    <div style="background:var(--pkbg);padding:13px;border-radius:8px;margin-bottom:14px">
+      <div style="font-size:15px;font-weight:700">${esc(p.title)}</div>
+      <div style="font-size:11px;color:#666;margin-top:3px">${esc(p.reporterName)} / ${esc(p.store)}</div>
+    </div>
+    <div class="fg">
+      <label class="fl req">審査結果</label>
+      <div class="rg">
+        <label class="rl"><input type="radio" name="res" value="採用" checked onchange="toggleAw(this)">採用</label>
+        <label class="rl"><input type="radio" name="res" value="不採用" onchange="toggleAw(this)">不採用</label>
+        <label class="rl"><input type="radio" name="res" value="保留" onchange="toggleAw(this)">保留</label>
+      </div>
+    </div>
+    <div id="aw-sec" class="fg">
+      <label class="fl">報奨金区分</label>
+      ${AWARDS.map(a=>`<div class="ar-row" onclick="selAw(this)">
+        <input type="radio" name="aw" value="${a.name}" data-amt="${a.amt}">
+        <div><div style="font-weight:600"><span class="b aw-${a.name}">${a.name}</span> ¥${a.amt.toLocaleString()}</div><div style="font-size:11px;color:#666;margin-top:2px">${esc(a.desc)}</div></div>
+      </div>`).join('')}
+      <div class="ar-row" onclick="selAw(this)"><input type="radio" name="aw" value="" data-amt="0" checked>&nbsp;なし（報奨金なし）</div>
+    </div>
+    <div class="fg"><label class="fl">フィードバックコメント</label><textarea id="sc-fb" class="fc" rows="4" placeholder="採用理由・不採用理由・改善点などを記入してください">${esc(p.feedback||'')}</textarea></div>
+  </div>
+  <div class="mf">
+    <button class="btn btn-pk" onclick="doScore('${id}')">結果を登録する</button>
+    <button class="btn btn-sec" onclick="closeMov()">キャンセル</button>
+  </div>`);
+}
+
+function toggleAw(el){document.getElementById('aw-sec').style.display=el.value==='採用'?'block':'none';}
+function selAw(el){
+  document.querySelectorAll('.ar-row').forEach(r=>r.classList.remove('sel'));
+  el.classList.add('sel');
+  const inp=el.querySelector('input[type=radio]');if(inp)inp.checked=true;
+}
+
+function doScore(id){
+  const result=document.querySelector('input[name="res"]:checked').value;
+  const awInp=document.querySelector('input[name="aw"]:checked');
+  const award=awInp?awInp.value:'';
+  const awardAmount=award?parseInt(awInp.dataset.amt||0):0;
+  const feedback=document.getElementById('sc-fb').value.trim();
+  PS.upd(id,p=>{p.result=result;p.award=award||null;p.awardAmount=awardAmount;p.feedback=feedback;p.updatedAt=isoNow();});
+  closeMov();
+  if(CV==='all')rAll();else if(CV==='dashboard')rDash();
+  toast('🏆 結果を登録しました','ok');
+}
+
+function openModal(html){document.getElementById('modal').innerHTML=html;document.getElementById('mov').classList.add('on');}
+function closeMov(e){if(e&&e.target!==document.getElementById('mov'))return;document.getElementById('mov').classList.remove('on');}
+
+// ── CSV ────────────────────────────────────────────────────
+function exportCSV(){
+  const list=PS.get();
+  const hdr=['ID','会社','店舗','報告者','報告日','区分','件名','現状の問題点','お客様の声','改善内容','改善効果','必要経費','ステータス','賞','報奨金','フィードバック','提出日'];
+  const rows=list.map(p=>[p.id,p.company,p.store,p.reporterName,p.reportDate,p.category,p.title,p.problem,p.customerVoice,p.improvement,p.effect,p.cost||'',pStatus(p),p.award||'',p.awardAmount||0,p.feedback||'',fmtDate(p.createdAt)].map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(','));
+  const csv='﻿'+[hdr.join(','),...rows].join('\r\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`改善提案_${isoNow().slice(0,10)}.csv`;a.click();
+}
+
+// ── TOAST ──────────────────────────────────────────────────
+function toast(msg,type){
+  const tc=document.getElementById('toast');
+  const el=document.createElement('div');
+  el.className='toast-item';
+  el.style.background=type==='ok'?'#27ae60':type==='ng'?'#e74c3c':'#333';
+  el.textContent=msg;tc.appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+function printProposal(id){
+  const p=PS.get().find(x=>x.id===id);if(!p)return;
+  const flow=(CO[p.company]||{flow:[]}).flow;
+  const apvs=p.approvals||[];
+  const tlRows=flow.map(step=>{
+    const roles=Array.isArray(step)?step:[step];
+    return roles.map(role=>{
+      const a=apvs.find(x=>x.role===role);
+      const mark=a?(a.ok?'✅ 承認':'❌ 差し戻し'):'— 未確認';
+      return `<tr><td style="padding:6px 10px;border:1px solid #ccc">${role}${Array.isArray(step)?' (並行)':''}</td><td style="padding:6px 10px;border:1px solid #ccc">${mark}</td><td style="padding:6px 10px;border:1px solid #ccc">${a?esc(a.name):'—'}</td><td style="padding:6px 10px;border:1px solid #ccc">${a?fmtDate(a.date):'—'}</td><td style="padding:6px 10px;border:1px solid #ccc">${a&&a.comment?esc(a.comment):'—'}</td></tr>`;
+    }).join('');
+  }).join('');
+  const w=window.open('','_blank','width=820,height=1000');
+  w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>改善提案書 - ${esc(p.title)}</title>
+  <style>body{font-family:'Meiryo',sans-serif;font-size:13px;color:#333;padding:30px 40px;max-width:780px;margin:0 auto}
+  h1{font-size:18px;text-align:center;border-bottom:2px solid #d4006e;padding-bottom:10px;color:#d4006e}
+  .meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0;background:#fff0f6;padding:12px;border-radius:6px}
+  .mi label{font-size:10px;color:#888;font-weight:700}.mi p{font-size:13px;font-weight:700;margin-top:2px}
+  .sec{margin-bottom:14px}.sl{font-size:10px;font-weight:700;color:#888;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+  .sv{background:#f4f6f9;padding:9px 12px;border-radius:4px;white-space:pre-wrap;line-height:1.7}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th{background:#f4f4f4;padding:7px 10px;border:1px solid #ccc;font-size:12px;text-align:left}
+  .sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:24px}
+  .sign-box{border:1px solid #ccc;border-radius:4px;padding:10px;text-align:center;min-height:60px}
+  .sign-box label{font-size:11px;color:#888;display:block;margin-bottom:6px}
+  @media print{body{padding:10px 20px}}</style></head><body>
+  <h1>改善提案報告書</h1>
+  <div class="meta">
+    <div class="mi"><label>会社名</label><p>${esc(p.company)}</p></div>
+    <div class="mi"><label>店舗名</label><p>${esc(p.store)}</p></div>
+    <div class="mi"><label>報告者</label><p>${esc(p.reporterName)}（${esc(p.reporterRole)}）</p></div>
+    <div class="mi"><label>報告日</label><p>${p.reportDate||'—'}</p></div>
+    <div class="mi"><label>実施日</label><p>${p.implementDate||'未実施'}</p></div>
+    <div class="mi"><label>区分</label><p>${esc(p.category)}</p></div>
+  </div>
+  <div class="sec"><div class="sl">件名</div><div class="sv" style="font-size:15px;font-weight:700">${esc(p.title)}</div></div>
+  <div class="sec"><div class="sl">現状の問題点</div><div class="sv">${esc(p.problem)}</div></div>
+  ${p.customerVoice?`<div class="sec"><div class="sl">お客様の声</div><div class="sv">${esc(p.customerVoice)}</div></div>`:''}
+  <div class="sec"><div class="sl">改善内容</div><div class="sv">${esc(p.improvement)}</div></div>
+  <div class="sec"><div class="sl">改善効果</div><div class="sv">${esc(p.effect)}</div></div>
+  ${p.cost?`<div class="sec"><div class="sl">必要経費</div><div class="sv">${esc(p.cost)}</div></div>`:''}
+  <div class="sec"><div class="sl">承認履歴</div>
+    <table><thead><tr><th>役職</th><th>結果</th><th>担当者</th><th>日付</th><th>コメント</th></tr></thead>
+    <tbody>${tlRows}</tbody></table>
+  </div>
+  <div class="sign">
+    <div class="sign-box"><label>常務</label></div>
+    <div class="sign-box"><label>専務</label></div>
+    <div class="sign-box"><label>社長</label></div>
+  </div>
+  <p style="text-align:right;font-size:11px;color:#999;margin-top:20px">印刷日：${new Date().toLocaleDateString('ja-JP')}</p>
+  <script>window.onload=()=>{window.print();}<\/script></body></html>`);
+  w.document.close();
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── DEMO DATA ──────────────────────────────────────────────
+function loadDemo(){
+  // Demo users
+  const demoUsers=[
+    {name:'管理者',  company:'木本製菓',store:'ここグラン北千住',role:'社長',    isSE:true},
+    {name:'山田 花子',company:'木本製菓',store:'ここグラン北千住',role:'スタッフ',isSE:false},
+    {name:'鈴木 太郎',company:'木本製菓',store:'ここグラン高崎',  role:'スタッフ',isSE:false},
+    {name:'高橋 美咲',company:'cocoparc', store:'ここパルク800',  role:'スタッフ',isSE:false},
+    {name:'渡辺 健二',company:'ケイズコム',store:'アジアン',       role:'スタッフ',isSE:false},
+    {name:'中村 彩',  company:'木本製菓',store:'ここグラン北千住',role:'スタッフ',isSE:false},
+  ];
+  const existingUsers=USERS.get();
+  demoUsers.forEach(du=>{
+    if(!existingUsers.find(u=>u.company===du.company&&u.name===du.name)){
+      const id=uid();
+      const d=USERS.get();
+      d.push({...du,id,pinHash:hashPin('1234',id),active:true,createdAt:isoNow()});
+      USERS.set(d);
+    }
+  });
+  // Demo proposals
+  const demos=[
+    {company:'木本製菓',store:'ここグラン北千住',reporterName:'山田 花子',reporterRole:'スタッフ',reportDate:'2026-04-03',category:'改善事項',title:'レジ待ち時間の短縮について',problem:'ランチ時間帯にレジが1台しか稼働しておらず、最大15分待ちが発生している。',customerVoice:'「待ち時間が長すぎる」とのご意見を複数頂いている。',improvement:'ランチ時間帯（11:30-13:30）に2台目のレジを追加稼働させる。スタッフローテーションを調整して対応可能。',effect:'待ち時間を平均15分から5分以内に短縮。顧客満足度の向上とリピーター増加が期待できる。',cost:'不要（既存設備・人員で対応可能）',approvals:[{role:'副支配人',name:'田中 部長',ok:true,comment:'対応可能と判断します',date:'2026-04-05T10:00:00Z'},{role:'支配人',name:'佐藤 支配人',ok:true,comment:'',date:'2026-04-07T14:00:00Z'}],rejected:false,result:null,award:null,awardAmount:0,feedback:''},
+    {company:'木本製菓',store:'ここグラン高崎',reporterName:'鈴木 太郎',reporterRole:'スタッフ',reportDate:'2026-04-05',category:'新規要望',title:'バックヤードの棚板増設について',problem:'現在の収納棚が不足しており、商品が床置きになってしまっている。衛生面と安全面で問題がある。',customerVoice:'',improvement:'既存棚に棚板を3枚追加して収納量を増やす。',effect:'床置きをゼロにし、衛生環境の改善と作業効率アップ。',cost:'約12,000円（棚板3枚）',approvals:[{role:'副支配人',name:'田中 部長',ok:true,comment:'',date:'2026-04-06T09:00:00Z'}],rejected:false,result:null,award:null,awardAmount:0,feedback:''},
+    {company:'cocoparc',store:'ここパルク800',reporterName:'高橋 美咲',reporterRole:'スタッフ',reportDate:'2026-04-08',category:'改善事項',title:'精算機周辺の案内サイン改善',problem:'精算機の場所がわかりにくく、お客様が迷うことが多い。',customerVoice:'「精算機はどこですか？」という質問が1日に5件以上ある。',improvement:'入口から精算機まで床面に誘導シールを貼り、視認性を高める。また壁面に大きな案内看板を設置する。',effect:'お客様からの問い合わせ削減、スタッフ対応工数の削減。',cost:'約5,000円（シール・看板材料費）',approvals:[{role:'店長',name:'伊藤 店長',ok:true,comment:'早急に対応しましょう',date:'2026-04-10T11:00:00Z'}],rejected:false,result:'採用',award:'優秀賞',awardAmount:20000,feedback:'具体的な改善案で即実行可能。コスト効果も高く優秀賞とします。'},
+    {company:'ケイズコム',store:'アジアン',reporterName:'渡辺 健二',reporterRole:'スタッフ',reportDate:'2026-04-10',category:'改善事項',title:'朝の開店準備チェックリスト導入',problem:'開店準備の漏れが週に1〜2回発生しており、開店直後にバタつくことがある。',customerVoice:'',improvement:'開店準備のチェックリストを作成し、ラミネート加工して各担当場所に掲示する。毎朝サインして確認を習慣化する。',effect:'準備漏れをゼロにする。開店直後の混乱を防ぎ、お客様への対応品質を向上。',cost:'約500円（ラミネートフィルム代）',approvals:[],rejected:false,result:null,award:null,awardAmount:0,feedback:''},
+    {company:'木本製菓',store:'ここグラン北千住',reporterName:'中村 彩',reporterRole:'スタッフ',reportDate:'2026-03-20',category:'改善事項',title:'スタッフ間の情報共有ツール活用',problem:'シフトが異なるスタッフ間でお客様の要望や申し送り事項が伝わらないことがある。',customerVoice:'「以前も同じことをお願いしたのに」とクレームを受けたことがある。',improvement:'既存のグループチャットに「申し送り専用チャンネル」を設け、毎日の引き継ぎ内容を記録する運用ルールを設ける。',effect:'情報伝達漏れをゼロにし、お客様への一貫したサービス提供を実現。',cost:'不要（既存ツール活用）',approvals:[{role:'副支配人',name:'田中 部長',ok:true,comment:'',date:'2026-03-22T10:00:00Z'},{role:'支配人',name:'佐藤 支配人',ok:true,comment:'',date:'2026-03-24T15:00:00Z'},{role:'統括支配人',name:'木本 統括',ok:true,comment:'全社展開を検討したい',date:'2026-03-28T09:00:00Z'}],rejected:false,result:'採用',award:'最優秀賞',awardAmount:30000,feedback:'全社展開案件として採用。大変優れた提案です。'},
+  ];
+  const ex=PS.get();
+  demos.forEach(d=>{if(!ex.find(e=>e.title===d.title&&e.company===d.company))PS.add({...d,id:uid(),createdAt:new Date(d.reportDate).toISOString(),updatedAt:isoNow()});});
+  toast('✅ デモデータを読み込みました。会社「木本製菓」／店舗「ここグラン北千住」／氏名「管理者」でログインしてください（PIN: 1234）','ok');
+  // Refresh login dropdown if company already set
+  if(document.getElementById('lc').value) updateRoles();
+}
+
+// ページ読み込み時
+(async function(){
+  const ls=document.getElementById('loading-screen');
+  const lm=document.getElementById('loading-msg');
+  if(FB_URL){
+    ls.style.display='flex';
+    if(lm)lm.textContent='Firebaseからデータを取得中...';
+    await syncFromFirebase();
+    ls.style.display='none';
+  }
+  // Firebase状態バナーを表示
+  const banner=document.getElementById('fb-status-banner');
+  if(banner){
+    if(!FB_URL){
+      banner.innerHTML=`<div style="margin-top:14px;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px;font-size:12px;color:#664d03;text-align:left">
+        <strong>⚠️ データ共有が無効です</strong><br>
+        現在このデバイスのみでデータが保存されます。<br>
+        複数端末で共有するには <a href="#" onclick="showFbSetupGuide()" style="color:#664d03;font-weight:700">Firebase設定</a> が必要です。
+      </div>`;
+    } else {
+      banner.innerHTML=`<div style="margin-top:10px;font-size:11px;color:#27ae60;text-align:center">✅ Firebase接続済み（データ共有有効）</div>`;
+    }
+  }
+  // ログイン画面を表示
+  document.getElementById('login-screen').style.display='flex';
+  // ユーザー登録済みなら初回セットアップリンクを非表示
+  if(USERS.hasAny())document.getElementById('first-setup-link').style.display='none';
+})();
+</script>
+</body>
+</html>
